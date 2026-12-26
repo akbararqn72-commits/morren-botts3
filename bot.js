@@ -171,9 +171,9 @@ class MorrenBotManager extends EventEmitter {
       const sock = makeWASocket({
         version,
         logger: pino({ level: 'silent' }),
-        printQRInTerminal: this.loginMode === 'qr',
+        printQRInTerminal: false,
         auth: state,
-        browser: ['Morren Bot', 'Chrome', '124.0.0'],
+        browser: ['Ubuntu', 'Chrome', '20.0.04'],
         syncFullHistory: false,
         markOnlineOnConnect: true,
       });
@@ -565,48 +565,4 @@ class MorrenBotManager extends EventEmitter {
       replySticker: (webpBuffer) =>
         sock.sendMessage(from, { sticker: webpBuffer }, { quoted: msg }),
       replyImage: (imageBuffer, caption = '') =>
-        sock.sendMessage(from, { image: imageBuffer, caption }, { quoted: msg }),
-      replyAudio: (audioBuffer, ptt = false) =>
-        sock.sendMessage(from, { audio: audioBuffer, mimetype: 'audio/mpeg', ptt }, { quoted: msg }),
-      sendList: (opts) => this.sendInteractiveList(from, opts, msg),
-      downloadMedia: async (targetMsg = msg) => {
-        const quoted = targetMsg.message?.extendedTextMessage?.contextInfo?.quotedMessage;
-        const msgObj = quoted ? { key: targetMsg.key, message: quoted } : targetMsg;
-        return downloadMediaMessage(msgObj, 'buffer', {}, { logger: pino({ level: 'silent' }) });
-      },
-      getMentioned: () =>
-        msg.message?.extendedTextMessage?.contextInfo?.mentionedJid || [],
-      getQuotedSender: () =>
-        msg.message?.extendedTextMessage?.contextInfo?.participant || null,
-      getQuotedText: () => {
-        const q = msg.message?.extendedTextMessage?.contextInfo?.quotedMessage;
-        return this.extractText(q);
-      },
-    };
-
-    this.log('cmd', `${senderNum} → ${prefix}${cmd.name}${text ? ' ' + text.slice(0, 40) : ''}`);
-    recordCommand(cmd.category, sender);
-    addXP(sender, 5);
-
-    // Reaksi otomatis: ⏳ saat memproses, ✅ saat selesai, ❌ jika error
-    try {
-      await sock.sendMessage(from, { react: { text: '⏳', key: msg.key } });
-    } catch (_) {}
-
-    try {
-      await cmd.run(ctx);
-      try {
-        await sock.sendMessage(from, { react: { text: '✅', key: msg.key } });
-      } catch (_) {}
-      this.emitState();
-    } catch (err) {
-      try {
-        await sock.sendMessage(from, { react: { text: '❌', key: msg.key } });
-      } catch (_) {}
-      this.log('error', `Gagal menjalankan ${prefix}${cmd.name}: ${err.message}`);
-      await ctx.reply(`❌ Terjadi error saat menjalankan ${prefix}${cmd.name}:\n${err.message}`);
-    }
-  }
-}
-
-module.exports = new MorrenBotManager();
+        sock.sendMessage(from, { image
