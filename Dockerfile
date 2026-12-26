@@ -1,25 +1,27 @@
 FROM node:20-slim
 
-# Install fonts for crisp SVG -> WebP (.brat sticker) rendering & ffmpeg for media
 RUN apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates \
     fontconfig \
     fonts-dejavu-core \
     fonts-liberation \
     ffmpeg \
+    git \
     && fc-cache -fv \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
 
-# Install dependencies first for faster layer caching
 COPY package*.json ./
 RUN npm install --omit=dev
 
-# Copy bot source code
 COPY . .
 
-# Create persistent directories
+RUN mkdir -p src/commands public \
+    && mv -f bot.js brat.js menu.js registry.js store.js src/ \
+    && mv -f main.js minecraft.js sticker_fun.js game.js tools.js group.js owner.js src/commands/ \
+    && mv -f index.html public/
+
 RUN mkdir -p auth_info data tmp
 
 ENV NODE_ENV=production
